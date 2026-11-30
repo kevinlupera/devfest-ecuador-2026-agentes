@@ -2,7 +2,7 @@
 theme: default
 title: "Diseño y control de estado para arquitecturas agénticas escalables"
 info: "Estado, tokens y trazabilidad en sistemas multiagente. DevFest Ecuador 2026."
-author: "[Tu nombre]"
+author: "Kevin Lupera"
 colorSchema: auto
 fonts:
   sans: Inter
@@ -20,7 +20,7 @@ minute: 0–1
 
 Estado, tokens y trazabilidad: tres pilares para que tus agentes no escalen el caos
 
-DevFest Ecuador 2026
+Kevin Lupera · DevFest Ecuador 2026
 
 <!--
 Presentate en 30 segundos. Promesa: te llevás un checklist de 8 preguntas para revisar cualquier sistema multiagente.
@@ -34,10 +34,10 @@ minute: 1–2
 
 # Quién soy
 
-<SpeakerCard name="[Tu nombre]" role="[Tu rol]" :facts="['[Dato 1]', '[Dato 2]']" contact="[@handle]" />
+<SpeakerCard name="Kevin Lupera" role="Engineering Manager en Alegra" :facts="['AWS Community Builder', 'AWS Certified x4', 'En las comunidades encuentras personas increíbles, aprendizaje y oportunidades', 'Comparte tus errores en charlas y posts: pueden ayudar a alguien más o a tu yo más joven']" contact="LinkedIn · @kevinlupera" />
 
 <!--
-Una frase de por qué te importa este tema. Completá los placeholders antes del evento.
+Una frase de por qué te importa este tema.
 Puente: arrancamos con un dato incómodo.
 -->
 
@@ -418,14 +418,26 @@ Sacá foto de esta slide. Puente: preguntas.
 -->
 
 ---
-layout: end
 block: Q&A
 minute: 40–45
 ---
 
 # Preguntas
 
-[Tu contacto / QR]
+<div class="qa">
+  <div>
+    <p class="big">¡Gracias!</p>
+    <p>Kevin Lupera · Engineering Manager en Alegra</p>
+    <p><a href="https://linktr.ee/kevinlupera">linktr.ee/kevinlupera</a></p>
+  </div>
+  <img src="./images/linktree-qr.svg" alt="QR a linktr.ee/kevinlupera" class="qr" />
+</div>
+
+<style>
+.qa { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 1rem; }
+.qa .big { font-size: 2.2rem; font-weight: 800; color: var(--fg); margin: 0 0 .5rem; }
+.qa .qr { width: 190px; height: 190px; background: #fff; padding: 10px; border-radius: 12px; }
+</style>
 
 <!--
 Leé las preguntas acumuladas en el chat. Cerrá con el contacto.

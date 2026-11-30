@@ -22,7 +22,6 @@ DevFest Ecuador 2026 · 45 min · estilo Clean · fuente: `../material-charla.md
 
 ## Antes del evento
 
-- Completar `[Tu nombre]`, `[Tu rol]`, `[@handle]` y el contacto/QR final.
 - Re-verificar (ver sección 8 del material): nombres y precios de la plataforma Google, traslado de A2A (solo Axios, no está en las slides), fecha de mudanza de semconv, cifras de costo cuadrático, claims de Temporal/DBOS.
 - Validar con la demo real: `before_model_callback` + `LlmResponse`, nombre del atributo `gcp.vertex.agent.llm_request`.
 - Los clips de video se insertan a mano en las slides marcadas CLIP en las notas.
