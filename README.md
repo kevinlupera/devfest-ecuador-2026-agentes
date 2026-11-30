@@ -26,3 +26,12 @@ DevFest Ecuador 2026 · 45 min · estilo Clean · fuente: `../material-charla.md
 - Re-verificar (ver sección 8 del material): nombres y precios de la plataforma Google, traslado de A2A (solo Axios, no está en las slides), fecha de mudanza de semconv, cifras de costo cuadrático, claims de Temporal/DBOS.
 - Validar con la demo real: `before_model_callback` + `LlmResponse`, nombre del atributo `gcp.vertex.agent.llm_request`.
 - Los clips de video se insertan a mano en las slides marcadas CLIP en las notas.
+
+## Diagramas
+
+Los diagramas son SVG estilo Excalidraw en `diagrams/`. Para editarlos:
+
+1. Cambiá `diagrams/gen.py` y corré `cd diagrams/src && python3 ../gen.py` (genera los JSON de elementos).
+2. Exportá cada JSON con `convertToExcalidrawElements` + `exportToSvg` de `@excalidraw/excalidraw` en el navegador, o pegalos en excalidraw.com y exportá a SVG.
+
+El CSS (`.diagram`, `.sm`, `.xs` en `styles/index.css`) limita el ancho al 100 % y el alto máximo, así que nunca se salen de la slide.

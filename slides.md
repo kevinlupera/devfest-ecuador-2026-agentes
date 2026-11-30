@@ -100,12 +100,7 @@ minute: 5–8
 
 # Anti-patrón: dict compartido + historial completo
 
-```python {all|1-2|3|4}
-inv_orders = LlmAgent(name="orders", ..., output_key="findings")
-inv_policy = LlmAgent(name="policy", ..., output_key="findings")
-investigate = ParallelAgent(name="investigate", sub_agents=[inv_orders, inv_policy])
-# + cada agente recibe TODO el historial
-```
+<img src="./diagrams/antipattern.svg" class="diagram sm" alt="Diagrama: antipattern" />
 
 <v-click>
 
@@ -179,24 +174,40 @@ Puente: si el estado es un log, ¿cómo evitamos que dos agentes se pisen?
 
 ---
 block: Pilar 1
-minute: 13–16
+minute: 13–15
 ---
 
-# Patrones de consistencia
+# Patrón: una clave por agente + merge explícito
 
-| Patrón | Resuelve |
-|---|---|
-| **Una clave por agente** | carreras en paralelo |
-| **Event log append-only** | replay, auditoría |
-| **Saga + compensación** | fallas a mitad de flujo |
-| **Clave de idempotencia** (`run_id:step`) | reintentos sin duplicar efectos |
-| **Escalar a un humano** | agentes con acciones opuestas |
+<img src="./diagrams/one-key.svg" class="diagram sm" alt="Diagrama: one-key" />
 
-> La compensación es un *undo de negocio*, no un rollback de bytes.
+> Nadie pisa a nadie: cada escritura es un evento, y el log permite **replay y auditoría**.
 
 <!--
 Fuentes: ADK docs [oficial]; SagaLLM arXiv 2503.11951 [paper]. Event sourcing, snapshots inmutables y escalar a humano vienen de blogs: presentarlos como prácticas, no como estándar.
 Trade-off de una clave por agente: hace falta un paso de merge explícito.
+-->
+
+---
+block: Pilar 1
+minute: 15–16
+---
+
+# Patrón: saga + compensación + idempotencia
+
+<img src="./diagrams/saga.svg" class="diagram sm" alt="Diagrama: saga" />
+
+<v-clicks>
+
+- Compensación en **orden inverso**: es un *undo de negocio*, no un rollback de bytes
+- Clave `run_id:step`: reintentar un paso **no duplica** el efecto
+
+</v-clicks>
+
+<!--
+Fuente: SagaLLM, arXiv 2503.11951 [paper]. Idempotencia: práctica estándar de sistemas distribuidos.
+Escalar a humano: AAIF (blog, verificar).
+Puente: ¿y si el proceso entero se cae?
 -->
 
 ---
@@ -206,23 +217,11 @@ minute: 16–19
 
 # Checkpoint y reanudación
 
-```python
-app = App(
-    name="complaints",
-    root_agent=orchestrator,
-    resumability_config=ResumabilityConfig(is_resumable=True),
-)
-session_service = DatabaseSessionService(db_url="sqlite+aiosqlite:///sessions.db")
-# efectos externos: idempotency key f"{run_id}:{step}"
-```
-
-<v-click>
-
-Ctrl+C a mitad del flujo → `run_async(..., invocation_id=...)` **sin** `new_message` → los pasos terminados no se repiten.
-
-</v-click>
+<img src="./diagrams/checkpoint.svg" class="diagram" alt="Diagrama: checkpoint" />
 
 <!--
+Config: App(resumability_config=ResumabilityConfig(is_resumable=True)) + DatabaseSessionService("sqlite+aiosqlite:///sessions.db").
+Sin esa config, reanudar un root SequentialAgent solo con invocation_id lanza ValueError.
 CLIP 2 (≈3 min): correr, Ctrl+C, reanudar, mostrar tabla `events` de SQLite.
 PAUSA antes del Ctrl+C: preguntar al público "¿qué pasa ahora?".
 Aviso: con InMemorySessionService un reinicio pierde todo; la durabilidad depende del session store.
@@ -284,15 +283,7 @@ minute: 23–26
 
 # Palancas concretas
 
-```python
-class Classification(BaseModel):          # handoff tipado, no historial
-    category: str
-    priority: Literal["low", "medium", "high"]
-    summary: str
-
-classifier = LlmAgent(model=LiteLlm(model="ollama_chat/<modelo-chico>"),
-                      output_schema=Classification, output_key="classification", ...)
-```
+<img src="./diagrams/handoff.svg" class="diagram xs" alt="Diagrama: handoff" />
 
 <v-clicks>
 
@@ -314,11 +305,7 @@ minute: 26–28
 
 # Corte por presupuesto y contrapunto honesto
 
-```python
-def enforce_budget(callback_context, llm_request):   # before_model_callback
-    if callback_context.state.get("tokens_used", 0) > RUN_BUDGET:
-        return LlmResponse(...)   # devolver respuesta salta la llamada al modelo
-```
+<img src="./diagrams/budget.svg" class="diagram sm" alt="Diagrama: budget" />
 
 > Comprimir de más pierde contexto y puede **subir las iteraciones totales**. El objetivo es costo **por tarea resuelta**, no por llamada.
 
@@ -344,13 +331,9 @@ minute: 28–32
 
 # OpenTelemetry GenAI semconv
 
-- Estado: **Development** (solo atributos genéricos son Stable)
-- Spans de agente: `invoke_agent`, `invoke_workflow`, `plan`, `execute_tool`
-- Atributos clave: `gen_ai.conversation.id`, `gen_ai.usage.input_tokens` / `output_tokens`, `gen_ai.agent.name`
+<img src="./diagrams/otel.svg" class="diagram" alt="Diagrama: otel" />
 
-```python
-provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint="http://localhost:4318/v1/traces")))
-```
+Estado de la spec: **Development**
 
 <!--
 Fuente: repo open-telemetry/semantic-conventions-genai (las convenciones se mudaron ahí; la fecha exacta, 12 jun 2026, es de un blog: verificar).
@@ -364,6 +347,8 @@ minute: 32–34
 ---
 
 # Más allá de los traces
+
+<img src="./diagrams/run-id.svg" class="diagram xs" alt="Diagrama: run-id" />
 
 <v-clicks>
 
@@ -402,17 +387,7 @@ minute: 36–38
 
 # Arquitectura de referencia
 
-```text
-complaint ► Orchestrator (SequentialAgent)
-            Classifier ► ParallelAgent[Inv-A | Inv-B] ► Writer ► Reviewer
-              │ state_delta (1 clave/agente)
-              │ handoff tipado (Pydantic)
-              │ budget callbacks
-              ▼
-   Event log append-only   Token budget + routing   OTel spans
-   (SQLite → Postgres)     (LiteLLM)                (invoke_agent, execute_tool)
-              └──────── run_id correlaciona todo ────────► Jaeger / OTLP
-```
+<img src="./diagrams/architecture.svg" class="diagram" alt="Diagrama: architecture" />
 
 <!--
 Resumí: estado en un log, contexto mínimo tipado, todo con run_id.
