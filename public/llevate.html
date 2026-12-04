@@ -43,8 +43,6 @@ a:hover{color:var(--signal)}
 /* ---------- Header ---------- */
 header{padding:34px 0 10px}
 .logline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--ink-2)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--ok-bar);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok-bar) 25%,transparent);animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
 h1{font:400 clamp(2.4rem,8.5vw,4.6rem)/.98 var(--serif);letter-spacing:-.015em;margin:.35em 0 .3em}
 h1 em{font-style:italic;color:var(--signal)}
 .thesis{display:grid;gap:2px;margin:22px 0 8px;font:400 clamp(1.35rem,4.4vw,1.9rem)/1.2 var(--serif)}
@@ -132,6 +130,15 @@ legend span{font-family:var(--mono);color:var(--signal);margin-right:6px}
 .total small{display:block;margin-top:6px;font:500 .95rem/1.4 var(--sans)}
 @media (prefers-color-scheme:dark){.total .k{color:var(--signal)}}
 
+/* ---------- Agent review prompt ---------- */
+.agent{margin-top:22px;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);overflow:hidden}
+.agent-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1.5px dashed var(--rule);color:var(--ink-2)}
+.copy{font:600 .8rem/1 var(--mono);min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);cursor:pointer}
+.copy:hover{background:var(--signal);border-color:var(--signal)}
+.agent pre{margin:0;max-height:360px;overflow:auto;padding:14px 16px;font:400 .78rem/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+.steps{margin:14px 0 0;padding-left:1.2em;color:var(--ink-2)}
+.steps li{margin:.3em 0}
+
 /* ---------- Questions & sources ---------- */
 ol.ask{counter-reset:a;list-style:none;margin:22px 0 0;padding:0;display:grid;gap:0}
 ol.ask li{counter-increment:a;display:flex;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--rule);font:italic 400 clamp(1.25rem,4vw,1.6rem)/1.25 var(--serif)}
@@ -152,7 +159,7 @@ footer .end{font:italic 400 1.4rem/1.2 var(--serif);color:var(--ink);margin-bott
 <div class="wrap">
 
 <header>
-  <div class="logline mono rv"><span class="dot" aria-hidden="true"></span><span>DevFest Ecuador 2026</span><span>·</span><span>kit para llevar</span><span>·</span><span>Kevin Lupera</span></div>
+  <div class="logline mono rv"><span>DevFest Ecuador 2026</span><span>·</span><span>kit para llevar</span><span>·</span><span>Kevin Lupera</span></div>
   <h1 class="rv" style="--d:1">Diseño y control de estado para arquitecturas <em>agénticas</em> escalables</h1>
   <p class="thesis rv" style="--d:2">
     <span><b>El LLM</b><span>propone qué hacer.</span></span>
@@ -295,8 +302,63 @@ footer .end{font:italic 400 1.4rem/1.2 var(--serif);color:var(--ink);margin-bott
   <div class="total" role="status" aria-live="polite"><pre id="tot"></pre><small id="lec">Respondé los ítems para ver tu lectura.</small></div>
 </section>
 
+<section aria-labelledby="agente">
+  <div class="sec"><span class="mono">04</span><h2 id="agente">Hacé la revisión con un <i>agente de IA</i></h2></div>
+  <p class="lead">Pegá este prompt en un agente con acceso de lectura a tu repositorio: Claude Code, Gemini CLI, Codex o Cursor. Cada puntaje viene con evidencia archivo:línea, así que lo podés verificar vos.</p>
+  <div class="agent">
+    <div class="agent-h mono"><span>prompt · solo lectura</span><button class="copy" type="button" id="copiar">Copiar</button></div>
+    <pre id="prompt">Actuá como auditor de arquitectura de un sistema con agentes de IA. Tu tarea es puntuar este repositorio con la rúbrica de 8 ítems de abajo.
+
+REGLAS
+1. Solo lectura: no modifiques archivos, no hagas commits, no llames servicios externos ni APIs de pago.
+2. No copies secretos en tu respuesta (claves, tokens, contraseñas, datos personales): si aparecen, escribí [OCULTO].
+3. Cada puntaje necesita evidencia con formato ruta:línea. Sin evidencia el puntaje es 0. Si la evidencia es dudosa o parcial, el puntaje es 1.
+4. Antes de dar un 2, buscá activamente contraevidencia (otro lugar del código donde el patrón no se cumple) y reportala.
+5. Si podés verificar ejecutando de forma local y segura (tests existentes, un reintento con la misma clave, cortar y reanudar en un entorno de prueba), hacelo y marcalo; si no, aclaralo.
+6. Si un ítem no aplica (por ejemplo, hay un solo agente), puntuá 2 y explicá por qué no aplica.
+
+RÚBRICA (0 = no, 1 = parcial, 2 = sí)
+1. Cada agente escribe en su propia clave.
+   0: agentes en paralelo escriben el mismo campo de un estado compartido. 1: claves separadas, pero la unión es implícita o incompleta. 2: cada agente escribe su clave y hay un paso de unión explícito.
+2. El estado vive en un registro durable.
+   0: el estado solo existe en memoria. 1: se guarda al final o en algunos pasos. 2: cada paso se persiste y una ejecución interrumpida puede reanudarse.
+3. Los efectos externos tienen idempotencia y compensación.
+   0: pagos, pedidos o correos sin clave de idempotencia. 1: hay clave, pero la controla el agente o el prompt, o falta la compensación. 2: el backend impone la clave (restricción única o encabezado de idempotencia) y hay compensación o escalamiento definido.
+4. El traspaso entre agentes es un contrato tipado y no el historial.
+   0: cada agente recibe el historial completo. 1: recibe un resumen en texto libre. 2: recibe un esquema tipado y validado.
+5. Hay presupuesto de tokens por agente y por ejecución, con corte.
+   0: sin límites. 1: solo un máximo por llamada o un límite global del proveedor. 2: límite por agente y por ejecución, con corte registrado y escalamiento.
+6. Los pasos rutinarios usan un modelo chico.
+   0: todo usa el modelo más grande. 1: es configurable, pero sin un criterio aplicado. 2: los pasos rutinarios están asignados explícitamente a un modelo más chico.
+7. Cada traza lleva el ID de ejecución y el consumo de tokens.
+   0: no hay trazas. 1: hay trazas, pero sin un ID común o sin tokens. 2: cada traza lleva el ID de ejecución y los tokens de cada llamada al modelo.
+8. Revisaste qué datos sensibles llegan a tus trazas.
+   0: prompts completos o datos personales en las trazas sin una decisión explícita (un comentario o datos de prueba no cuentan). 1: hay una decisión documentada o configurada sobre qué se captura, pero no se enmascara. 2: la captura está configurada de forma explícita y los datos sensibles se enmascaran.
+
+RESPUESTA
+Devolvé solo este JSON, sin texto antes ni después:
+{
+  "items": [
+    {"n": 1, "puntaje": 0, "evidencia": ["ruta:línea: qué muestra"], "contraevidencia": "o null", "verificado_ejecutando": false}
+  ],
+  "puntaje": 0,
+  "maximo": 16,
+  "estado": "riesgo_alto | en_camino | listo_para_produccion",
+  "brechas": [
+    {"item": 0, "problema": "una línea", "patron_del_kit": "nombre del patrón que lo resuelve"}
+  ]
+}
+Incluí los 8 ítems. "estado": 0 a 6 = riesgo_alto, 7 a 12 = en_camino, 13 a 16 = listo_para_produccion. En "brechas" poné las 3 más importantes. Patrones del kit: una clave por agente, checkpoint y reanudación, idempotencia en el backend, presupuesto de tokens con corte, ID de ejecución en cada traza.</pre>
+  </div>
+  <ol class="steps">
+    <li>Abrí el agente en la raíz de tu repositorio y pegá el prompt.</li>
+    <li>Revisá la evidencia de cada ítem: si una ruta no muestra lo que dice, bajá el puntaje.</li>
+    <li>Cargá los puntajes en la rúbrica de arriba y empezá por las tres brechas que te marque.</li>
+  </ol>
+</section>
+
 <section aria-labelledby="antes">
-  <div class="sec"><span class="mono">04</span><h2 id="antes">Antes de construir, <i>preguntate</i></h2></div>
+  <div class="sec"><span class="mono">05</span><h2 id="antes">Antes de construir, <i>preguntate</i></h2></div>
   <ol class="ask">
     <li>¿Qué información necesita persistir?</li>
     <li>¿Qué puede reconstruirse?</li>
@@ -309,7 +371,7 @@ footer .end{font:italic 400 1.4rem/1.2 var(--serif);color:var(--ink);margin-bott
 </section>
 
 <section aria-labelledby="fuentes">
-  <div class="sec"><span class="mono">05</span><h2 id="fuentes">Fuentes</h2></div>
+  <div class="sec"><span class="mono">06</span><h2 id="fuentes">Fuentes</h2></div>
   <ul class="src">
     <li><a href="https://arxiv.org/abs/2503.13657">MAST: taxonomía de fallas en sistemas multiagente</a> <span class="mono">arXiv 2503.13657</span></li>
     <li>Anthropic: «How we built our multi-agent research system» <span class="mono">artículo de ingeniería, en inglés</span></li>
@@ -348,6 +410,13 @@ footer .end{font:italic 400 1.4rem/1.2 var(--serif);color:var(--ink);margin-bott
   }
   f.addEventListener("change",calc);
   calc();
+  var b=document.getElementById("copiar"),pr=document.getElementById("prompt");
+  b.addEventListener("click",function(){
+    var ok=function(){b.textContent="Copiado";setTimeout(function(){b.textContent="Copiar";},1800);};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(pr.textContent).then(ok);return;}
+    var r=document.createRange();r.selectNodeContents(pr);var s=getSelection();s.removeAllRanges();s.addRange(r);
+    try{document.execCommand("copy");ok();}catch(e){b.textContent="Seleccioná y copiá";}
+  });
 })();
 </script>
 </body>
