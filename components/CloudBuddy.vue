@@ -20,13 +20,13 @@ watch(() => props.step, () => {
 
 // The bubble cycles through common multi-agent problems covered in the talk.
 const ERRORS = [
-  { text: 'Last write wins', color: '#dc2626' },
+  { text: 'El último pisa', color: '#dc2626' },
   { text: 'Tokens ×15', color: '#ea580c' },
   { text: 'Contexto inflado', color: '#ca8a04' },
-  { text: 'Run perdido', color: '#9333ea' },
+  { text: 'Ejecución perdida', color: '#9333ea' },
   { text: 'Reembolso duplicado', color: '#0d9488' },
   { text: 'Sin trazas', color: '#2563eb' },
-  { text: 'PII en los spans', color: '#db2777' },
+  { text: 'Datos sensibles en trazas', color: '#db2777' },
 ]
 const err = ref(0)
 let cycle: ReturnType<typeof setInterval> | undefined
