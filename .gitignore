@@ -1,3 +1,9 @@
 node_modules
 dist
 .DS_Store
+
+# demo (Python)
+.venv/
+__pycache__/
+.pytest_cache/
+*.db

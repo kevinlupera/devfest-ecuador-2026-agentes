@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de patrones para agentes · DevFest Ecuador 2026</title>
+<style>
+:root{--bg:#f8fafc;--panel:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#475569;--accent:#4f46e5;--ok:#15803d;--danger:#b91c1c;--soft:#eef2ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1120;--panel:#111827;--line:#273244;--fg:#e5e7eb;--muted:#a3acba;--accent:#818cf8;--ok:#4ade80;--danger:#f87171;--soft:#1a2038}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:860px;margin:0 auto;padding:0 18px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{padding-top:36px;padding-bottom:12px}
+.kicker{color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.2;margin:.3em 0}
+.tesis{font-size:1.1rem;border-left:4px solid var(--accent);padding:.2em 0 .2em 14px;margin:1em 0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:1em 0}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid var(--accent);font-weight:600;text-decoration:none}
+.btn.p{background:var(--accent);color:#fff}
+section{margin:44px 0}
+h2{font-size:1.5rem;margin:0 0 .4em}
+h2 span{color:var(--accent);margin-right:.4em}
+.lead{color:var(--muted);margin-top:0}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card{margin:18px 0}
+.card h3{margin:0 0 .3em;font-size:1.2rem}
+.card dl{margin:0}
+.card dt{font-weight:700;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-top:.9em}
+.card dd{margin:.1em 0 0}
+.card dt.no{color:var(--danger)}
+.tag{display:inline-block;background:var(--soft);color:var(--accent);border-radius:999px;padding:1px 10px;font-size:.8rem;font-weight:700}
+.arbol,.arbol ul{list-style:none;margin:0;padding:0}
+.arbol ul{margin-left:14px;padding-left:14px;border-left:2px solid var(--line)}
+.arbol li{margin:10px 0}
+.q{background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;font-weight:600}
+.r{display:block;margin:6px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft)}
+.r b{color:var(--ok)}
+.si,.no{font-weight:700}.si{color:var(--ok)}.no{color:var(--danger)}
+fieldset{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:12px 0;padding:12px 16px}
+legend{font-weight:600;padding:0 6px}
+.op{display:flex;flex-wrap:wrap;gap:8px}
+.op label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.op input{accent-color:var(--accent);width:18px;height:18px}
+.total{position:sticky;bottom:10px;background:var(--accent);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.total small{display:block;font-weight:500;opacity:.95}
+ol.pre li,ul.fu li{margin:.4em 0}
+footer{padding-bottom:48px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">DevFest Ecuador 2026 · Kit para llevar</div>
+  <h1>Diseño y control de estado para arquitecturas agénticas escalables</h1>
+  <p class="tesis">El LLM decide qué hacer; el backend decide qué está permitido y qué queda confirmado.</p>
+  <p class="lead">Tres pilares: estado, tokens, trazabilidad. Esta página es un kit de patrones verificables: cada uno trae código mínimo y una prueba que inyecta la falla.</p>
+  <div class="links">
+    <a class="btn p" href="https://kevinlupera.github.io/devfest-ecuador-2026-agentes/">Ver las diapositivas</a>
+    <a class="btn" href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes">Repositorio con el código</a>
+  </div>
+</header>
+<main>
+
+<section aria-labelledby="arbol">
+  <h2 id="arbol"><span>1</span>¿Necesitás un agente o te alcanza un flujo fijo?</h2>
+  <p class="lead">Respondé de arriba hacia abajo. Un flujo fijo y predecible casi siempre es más barato y más fácil de auditar.</p>
+  <div class="panel">
+  <ul class="arbol">
+    <li><div class="q">¿Los pasos se pueden escribir de antemano y casi no cambian?</div>
+      <ul>
+        <li><span class="si">Sí</span> <span class="r"><b>Usá un flujo fijo.</b> Ejemplo: conciliación contable nocturna con reglas conocidas. Sin agente; sumá solo trazas con ID de ejecución (patrón 5).</span></li>
+        <li><span class="no">No, el camino depende de cada caso</span>
+          <ul>
+            <li><div class="q">¿Alcanza un solo agente con herramientas?</div>
+              <ul>
+                <li><span class="si">Sí</span> <span class="r">Un agente con herramientas: patrones 2, 4 y 5. Ejemplo: mesa de ayuda que consulta el CRM.</span></li>
+                <li><span class="no">No, hay roles o dominios separados</span> <span class="r">Varios agentes: sumá el patrón 1 (una clave por agente) y un traspaso tipado. Ejemplo: cotización de seguros con agentes de riesgo, precio y cumplimiento.</span></li>
+              </ul>
+            </li>
+            <li><div class="q">¿Hay efectos reales: pagos, pedidos, correos, consultas pagadas?</div>
+              <ul>
+                <li><span class="si">Sí</span> <span class="r">Agregá el patrón 3 (idempotencia en el backend) y el patrón 2 (reanudación). Ejemplo: reembolsos en e-commerce.</span></li>
+                <li><span class="no">No, solo lectura o borradores</span> <span class="r">Alcanza con los patrones 4 y 5.</span></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  </div>
+</section>
+
+<section aria-labelledby="fichas">
+  <h2 id="fichas"><span>2</span>Cinco fichas de patrón</h2>
+  <p class="lead">Los modos de falla provienen de MAST (<a href="https://arxiv.org/abs/2503.13657">arXiv 2503.13657</a>, UC Berkeley, NeurIPS 2025): 14 modos en tres categorías, a saber, especificación y diseño del sistema, desalineación entre agentes y verificación de la tarea.</p>
+
+  <article class="card">
+    <h3><span class="tag">1</span> Una clave por agente + unión explícita</h3>
+    <dl>
+      <dt>Problema</dt><dd>Varios agentes escriben en el mismo objeto de estado y se pisan: gana el último, sin que nadie lo note.</dd>
+      <dt>Caso real</dt><dd>Cotización de seguros: el agente de riesgo y el de precio escriben en el mismo campo «recargo» y se pierde el ajuste de riesgo.</dd>
+      <dt>Cuándo usarlo</dt><dd>Dos o más agentes que aportan al mismo resultado.</dd>
+      <dt class="no">Cuándo NO</dt><dd>Un solo agente, o un flujo lineal donde cada paso lee el anterior.</dd>
+      <dt>Falla de MAST que previene</dt><dd>Desalineación entre agentes: ignorar lo que dijo otro agente y ocultar información (el aporte de uno se sobrescribe).</dd>
+      <dt>Implementación</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/patrones/estado_por_agente.py">demo/patrones/estado_por_agente.py</a></dd>
+      <dt>Test que lo demuestra</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/tests/test_estado_por_agente.py">demo/tests/test_estado_por_agente.py</a></dd>
+    </dl>
+  </article>
+
+  <article class="card">
+    <h3><span class="tag">2</span> Checkpoint y reanudación</h3>
+    <dl>
+      <dt>Problema</dt><dd>Si el proceso se cae a mitad de una ejecución, se pierde el progreso y se vuelve a empezar, a veces repitiendo efectos.</dd>
+      <dt>Caso real</dt><dd>Onboarding KYC bancario: la ejecución cae después de la consulta pagada al buró de crédito; al reanudar no debería pagarla otra vez.</dd>
+      <dt>Cuándo usarlo</dt><dd>Ejecuciones largas, con pasos costosos o con esperas de aprobación humana.</dd>
+      <dt class="no">Cuándo NO</dt><dd>Tareas de segundos, baratas y sin efectos: reintentar desde cero es más simple.</dd>
+      <dt>Falla de MAST que previene</dt><dd>Especificación y diseño del sistema: pérdida del historial de la conversación o de la ejecución.</dd>
+      <dt>Implementación</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/patrones/checkpoint.py">demo/patrones/checkpoint.py</a></dd>
+      <dt>Test que lo demuestra</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/tests/test_checkpoint.py">demo/tests/test_checkpoint.py</a></dd>
+    </dl>
+  </article>
+
+  <article class="card">
+    <h3><span class="tag">3</span> Idempotencia en el backend</h3>
+    <dl>
+      <dt>Problema</dt><dd>El modelo reintenta o repite una herramienta y el efecto ocurre dos veces. Pedirle al modelo que «no lo repita» no es una garantía.</dd>
+      <dt>Caso real</dt><dd>Reembolsos en e-commerce: un reintento devuelve el dinero dos veces. La clave es ID de ejecución + paso, con restricción UNIQUE en la base (por ejemplo SQLite).</dd>
+      <dt>Cuándo usarlo</dt><dd>Cualquier efecto externo: pagos, pedidos, correos, escrituras en el CRM.</dd>
+      <dt class="no">Cuándo NO</dt><dd>Herramientas de solo lectura, que ya son seguras de repetir.</dd>
+      <dt>Falla de MAST que previene</dt><dd>Especificación y diseño del sistema: repetición de pasos.</dd>
+      <dt>Implementación</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/patrones/idempotencia.py">demo/patrones/idempotencia.py</a></dd>
+      <dt>Test que lo demuestra</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/tests/test_idempotencia.py">demo/tests/test_idempotencia.py</a></dd>
+    </dl>
+  </article>
+
+  <article class="card">
+    <h3><span class="tag">4</span> Presupuesto de tokens con corte</h3>
+    <dl>
+      <dt>Problema</dt><dd>Un agente en bucle consume tokens sin límite y la factura aparece al final del mes.</dd>
+      <dt>Caso real</dt><dd>Mesa de ayuda con CRM: un agente que reintenta consultas sin avanzar. Se fija un tope por agente y otro por ejecución; al superarlo, se corta y se escala a una persona.</dd>
+      <dt>Cuándo usarlo</dt><dd>Siempre que el modelo decida cuántas vueltas dar.</dd>
+      <dt class="no">Cuándo NO</dt><dd>Flujos fijos con un número conocido de llamadas; ahí basta un límite simple de la plataforma.</dd>
+      <dt>Falla de MAST que previene</dt><dd>No corresponde a un modo de MAST: previene costo descontrolado.</dd>
+      <dt>Implementación</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/patrones/presupuesto.py">demo/patrones/presupuesto.py</a></dd>
+      <dt>Test que lo demuestra</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/tests/test_presupuesto.py">demo/tests/test_presupuesto.py</a></dd>
+    </dl>
+  </article>
+
+  <article class="card">
+    <h3><span class="tag">5</span> ID de ejecución en cada traza</h3>
+    <dl>
+      <dt>Problema</dt><dd>Sin un identificador común, no se puede reconstruir qué pasó ni cuánto costó cada llamada.</dd>
+      <dt>Caso real</dt><dd>Conciliación contable: una diferencia aparece en el cierre y hay que reconstruir qué decidió el agente. Cada traza lleva el ID de ejecución y los tokens de esa llamada.</dd>
+      <dt>Cuándo usarlo</dt><dd>Desde el primer prototipo; es barato y se vuelve imposible de agregar después.</dd>
+      <dt class="no">Cuándo NO</dt><dd>Nunca se omite. Lo que sí se evita es registrar datos sensibles dentro de las trazas.</dd>
+      <dt>Falla de MAST que previene</dt><dd>Verificación de la tarea: hace detectable la verificación ausente o incompleta, porque sin trazas no hay nada que auditar. Es un habilitador, no una garantía.</dd>
+      <dt>Implementación</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/patrones/trazas.py">demo/patrones/trazas.py</a></dd>
+      <dt>Test que lo demuestra</dt><dd><a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/tests/test_trazas.py">demo/tests/test_trazas.py</a></dd>
+    </dl>
+  </article>
+  <p>Cómo correrlo todo: <a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/blob/main/demo/README.md">demo/README.md</a> · carpeta completa: <a href="https://github.com/kevinlupera/devfest-ecuador-2026-agentes/tree/main/demo">demo/</a></p>
+</section>
+
+<section aria-labelledby="rubrica">
+  <h2 id="rubrica"><span>3</span>Rúbrica: ¿qué tan listo está tu sistema?</h2>
+  <p class="lead">Puntuá cada ítem: 0 = no, 1 = parcial, 2 = sí. No se guarda nada.</p>
+  <form id="rub" onsubmit="return false">
+  </form>
+  <div class="total" role="status" aria-live="polite"><span id="tot">Total: 0 / 16</span><small id="lec">Respondé los ítems para ver tu lectura.</small></div>
+</section>
+
+<section aria-labelledby="antes">
+  <h2 id="antes"><span>4</span>Antes de construir, preguntate</h2>
+  <div class="panel">
+  <ol class="pre">
+    <li>¿Qué información necesita persistir?</li>
+    <li>¿Qué puede reconstruirse?</li>
+    <li>¿Qué operaciones necesitan consistencia fuerte?</li>
+    <li>¿Cuánto puede consumir una ejecución?</li>
+    <li>¿Cómo se recupera una ejecución interrumpida?</li>
+    <li>¿Cómo reconstruyo lo que pasó?</li>
+    <li>¿Qué decisiones requieren aprobación humana?</li>
+  </ol>
+  </div>
+</section>
+
+<section aria-labelledby="fuentes">
+  <h2 id="fuentes"><span>5</span>Fuentes</h2>
+  <ul class="fu">
+    <li><a href="https://arxiv.org/abs/2503.13657">MAST: taxonomía de fallas en sistemas multiagente (arXiv 2503.13657)</a></li>
+    <li>Anthropic: «How we built our multi-agent research system» (artículo de ingeniería, en inglés)</li>
+    <li>Convenciones semánticas de OpenTelemetry para IA generativa (documentación, en inglés)</li>
+    <li>Documentación de Google ADK (en inglés)</li>
+    <li>Documentación de Arize Phoenix (en inglés)</li>
+  </ul>
+</section>
+</main>
+<footer>
+  Kevin Lupera · DevFest Ecuador 2026 · <a href="https://linktr.ee/kevinlupera">https://linktr.ee/kevinlupera</a>
+</footer>
+<script>
+(function(){
+  var items=["¿Cada agente escribe en su propia clave?","¿El estado vive en un registro durable?","¿Los efectos externos tienen idempotencia y compensación?","¿El traspaso entre agentes es un contrato tipado y no el historial?","¿Hay presupuesto de tokens por agente y por ejecución, con corte?","¿Los pasos rutinarios usan un modelo chico?","¿Cada traza lleva el ID de ejecución y el consumo de tokens?","¿Revisaste qué datos sensibles llegan a tus trazas?"];
+  var labels=["0 · No","1 · Parcial","2 · Sí"];
+  var f=document.getElementById("rub"),h="";
+  items.forEach(function(t,i){
+    h+='<fieldset><legend>'+(i+1)+'. '+t+'</legend><div class="op">';
+    labels.forEach(function(l,v){h+='<label><input type="radio" name="i'+i+'" value="'+v+'"> '+l+'</label>';});
+    h+='</div></fieldset>';
+  });
+  f.innerHTML=h;
+  function calc(){
+    var s=0,n=0;
+    items.forEach(function(_,i){var c=f.querySelector('input[name="i'+i+'"]:checked');if(c){s+=+c.value;n++;}});
+    document.getElementById("tot").textContent="Total: "+s+" / 16";
+    var r=n<8?"Respondiste "+n+" de 8 ítems.":(s<=6?"0–6: riesgo alto. Empezá por estado durable e idempotencia.":s<=12?"7–12: en camino. Cerrá los ítems con 0 o 1.":"13–16: listo para producción.");
+    if(n<8&&n>0)r+=" Parcial: "+(s<=6?"riesgo alto por ahora.":s<=12?"en camino por ahora.":"vas muy bien.");
+    document.getElementById("lec").textContent=r;
+  }
+  f.addEventListener("change",calc);
+})();
+</script>
+</body>
+</html>

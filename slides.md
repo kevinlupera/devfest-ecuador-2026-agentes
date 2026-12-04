@@ -48,19 +48,43 @@ minute: 2–4
 
 # ¿Por qué fallan los sistemas multiagente?
 
-**MAST** (UC Berkeley, NeurIPS 2025): 14 modos de falla en 3 categorías
+<p class="src">MAST · UC Berkeley · NeurIPS 2025 · 7 frameworks analizados · <b>14 modos de falla</b></p>
 
-<v-clicks>
+<div class="grid grid-cols-3 gap-5 mt-6">
+  <div v-click class="fail">
+    <div class="tag">Especificación y diseño</div>
+    <p class="ex">“Un agente ignora su rol o repite pasos que ya hizo”</p>
+    <div class="fix">→ Estado explícito y roles acotados</div>
+  </div>
+  <div v-click class="fail">
+    <div class="tag">Desalineación entre agentes</div>
+    <p class="ex">“Un agente se guarda información o ignora lo que dijo otro”</p>
+    <div class="fix">→ Traspaso como contrato, no como charla</div>
+  </div>
+  <div v-click class="fail">
+    <div class="tag">Verificación</div>
+    <p class="ex">“Termina antes de tiempo o nadie revisa el resultado”</p>
+    <div class="fix">→ El backend confirma, la traza lo demuestra</div>
+  </div>
+</div>
 
-1. Diseño del sistema
-2. Desalineación entre agentes
-3. Verificación de la tarea
+<v-click>
 
-</v-clicks>
+> Estas fallas no se arreglan con **más prompt**. Se arreglan con **diseño**.
 
-> Muchas fallas vienen del **diseño del sistema**, no del modelo. Se arreglan con rediseño, no con más prompt.
+</v-click>
+
+<style>
+.src { opacity: .75; margin-top: .25rem; }
+.fail { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.fail .tag { font-weight: 800; color: var(--accent); font-size: 1.05rem; }
+.fail .ex { font-style: italic; margin: 0; flex: 1; }
+.fail .fix { font-weight: 600; font-size: .9rem; }
+</style>
 
 <!--
+Cada tarjeta: leer el ejemplo como si te hubiera pasado a vos. Preguntar: "¿a quién le pasó alguna?".
+Ejemplos tomados de los modos de MAST: disobey role specification / step repetition; information withholding / ignored other agent's input; premature termination / no or incomplete verification.
 Fuente: arXiv 2503.13657; 7 frameworks analizados, acuerdo entre anotadores κ = 0.88.
 Dato de color: ChatDev logra 33.33 % de corrección en ProgramDev.
 Puente: y además, cada agente extra cuesta.
@@ -71,25 +95,38 @@ block: Gancho
 minute: 4–5
 ---
 
-# Más agentes = más tokens = más estado
+# Cada agente que sumás multiplica algo
 
-<div class="grid grid-cols-3 gap-6 mt-10 text-center">
-  <div class="stat"><div class="n">1×</div><div>chat</div></div>
-  <div class="stat"><div class="n">~4×</div><div>un agente</div></div>
-  <div class="stat"><div class="n">~15×</div><div>multiagente</div></div>
+<p class="src">Tokens consumidos, comparados con una conversación de chat · Anthropic, 2025</p>
+
+<div class="bars">
+  <div class="row"><span class="lbl">Chat</span><div class="track"><div class="bar" style="width:6%"></div><b>1×</b></div></div>
+  <div v-click class="row"><span class="lbl">Un agente</span><div class="track"><div class="bar" style="width:24%"></div><b>~4×</b></div></div>
+  <div v-click class="row"><span class="lbl">Multiagente</span><div class="track"><div class="bar hot" style="width:88%"></div><b>~15×</b></div></div>
 </div>
 
-> Sin diseño, escala el caos.
+<div v-click class="grid grid-cols-3 gap-4 mt-8 text-center">
+  <div class="mult"><b>Más tokens</b><br>más costo por tarea</div>
+  <div class="mult"><b>Más estado</b><br>más escrituras que coordinar</div>
+  <div class="mult"><b>Más pasos</b><br>más lugares donde perder el rastro</div>
+</div>
 
 <style>
-.stat { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 1.5rem; }
-.stat .n { font-size: 3rem; font-weight: 800; color: var(--accent); }
+.src { opacity: .75; margin-top: .25rem; }
+.bars { display: flex; flex-direction: column; gap: .9rem; margin-top: 1.8rem; }
+.row { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: 1rem; }
+.track { display: flex; align-items: center; gap: .8rem; }
+.row .bar { height: 1.6rem; border-radius: 6px; background: var(--line); }
+.row .bar.hot { background: var(--accent); }
+.row b { font-size: 1.4rem; color: var(--accent); }
+.mult { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: .9rem; }
 </style>
 
 <!--
 Fuente: Anthropic, "How we built our multi-agent research system" (jun 2025).
 Matiz: en BrowseComp, el uso de tokens explica 80 % de la varianza de desempeño; esa cifra es de ese benchmark, no de todo sistema.
 Pregunta al chat: "¿cuántos agentes tiene el sistema más grande que operaron?" (un número).
+Las tres tarjetas de abajo son los tres pilares de la charla: tokens, estado, trazabilidad.
 Puente: veamos el anti-patrón.
 -->
 
@@ -98,20 +135,22 @@ block: Problema
 minute: 5–8
 ---
 
-# Anti-patrón: dict compartido + historial completo
+# Anti-patrón: todo compartido, nada con dueño
 
-<img src="./diagrams/antipattern.svg" class="diagram sm" alt="Diagrama: antipattern" />
+<img src="./diagrams/antipattern.svg" class="diagram sm" alt="Diagrama: dos agentes en paralelo escriben el mismo campo y reciben todo el historial" />
 
-<v-click>
+<v-clicks>
 
-> *"No atomic read-modify-write ... the last event appended wins."* (docs de ADK)
+- **Mismo campo para dos agentes:** el último pisa al primero y nadie se entera
+- **Todo el historial a cada agente:** más tokens en cada llamada, sin mejorar la respuesta
 
-</v-click>
+</v-clicks>
 
 <!--
-CLIP 1 (≈2 min, video mudo): dos corridas con `findings` distinto y un contador de tokens que se dispara.
-PAUSA: leer la cita en voz alta.
-Fuente: documentación de ADK, estado de sesión.
+CLIP 1 (≈2 min, video mudo): dos corridas con resultados distintos y un contador de tokens que se dispara.
+Caso: mesa de ayuda de un e-commerce. El agente de políticas pisa lo que encontró el de pedidos: el cliente recibe una respuesta sin datos de su pedido.
+Para quien pregunte por ADK: la documentación lo dice textual: "No atomic read-modify-write ... the last event appended wins".
+Pasa igual en cualquier framework con estado compartido mutable.
 Puente: tres pilares para arreglarlo.
 -->
 
@@ -135,7 +174,7 @@ minute: 8–10
 
 <!--
 Escenario de la demo: un reclamo de cliente pasa por Clasificador → Investigadores en paralelo → Redactor → Revisor.
-Stack agnóstico: Python + ADK + LiteLLM, SQLite, OpenTelemetry → Jaeger, Ollama. Sin cuenta en ninguna nube.
+Stack agnóstico: Python + ADK + LiteLLM, SQLite, OpenTelemetry → Phoenix, Ollama. Sin cuenta en ninguna nube.
 Aclarar: "cada patrón funciona igual sin ADK".
 -->
 
@@ -152,24 +191,25 @@ block: Pilar 1
 minute: 10–13
 ---
 
-# Modelo de estado en ADK
+# Cuatro tipos de estado, cuatro dueños
 
-| Capa | Qué es |
-|---|---|
-| **Session** | log ordenado de eventos |
-| **State** | datos de trabajo de la sesión |
-| **Memory** | almacén buscable entre sesiones |
+| Tipo | Qué guarda | Dónde vive |
+|---|---|---|
+| **Ejecución** | en qué paso va la tarea | registro durable de eventos |
+| **Conversación** | qué pidió el usuario | sesión |
+| **Memoria** | preferencias y aprendizajes | almacén buscable |
+| **Sistema** | pedidos, pagos, inventario | tu backend: **fuente de verdad** |
 
 <v-click>
 
-El estado es durable **solo si viaja en un evento** (`EventActions.state_delta`).
-Prefijos: sin prefijo · `user:` · `app:` · `temp:` (nunca se persiste)
+> El agente **propone**, el backend **confirma**. Ningún framework cambia eso.
 
 </v-click>
 
 <!--
-Fuente: documentación oficial de ADK (state, sessions).
-Puente: si el estado es un log, ¿cómo evitamos que dos agentes se pisen?
+Error común: guardar toda la conversación y llamarla "estado". Son cuatro cosas distintas, con dueños y durabilidad distintas.
+Equivalencias para preguntas: en ADK son Session/State/Memory (el estado es durable solo si viaja en un evento); en LangGraph, checkpointer por hilo y store de largo plazo. El concepto es el mismo.
+Puente: si el estado de ejecución es un registro de eventos, ¿cómo evitamos que dos agentes se pisen?
 -->
 
 ---
@@ -177,15 +217,15 @@ block: Pilar 1
 minute: 13–15
 ---
 
-# Patrón: una clave por agente + merge explícito
+# Patrón: una clave por agente + unión explícita
 
-<img src="./diagrams/one-key.svg" class="diagram sm" alt="Diagrama: one-key" />
+<img src="./diagrams/one-key.svg" class="diagram sm" alt="Diagrama: una clave por agente y unión explícita" />
 
-> Nadie pisa a nadie: cada escritura es un evento, y el log permite **replay y auditoría**.
+> Nadie pisa a nadie: cada escritura es un evento, y el registro permite **reproducir y auditar**.
 
 <!--
 Fuentes: ADK docs [oficial]; SagaLLM arXiv 2503.11951 [paper]. Event sourcing, snapshots inmutables y escalar a humano vienen de blogs: presentarlos como prácticas, no como estándar.
-Trade-off de una clave por agente: hace falta un paso de merge explícito.
+Costo de una clave por agente: hace falta un paso de unión explícito.
 -->
 
 ---
@@ -195,12 +235,12 @@ minute: 15–16
 
 # Patrón: saga + compensación + idempotencia
 
-<img src="./diagrams/saga.svg" class="diagram sm" alt="Diagrama: saga" />
+<img src="./diagrams/saga.svg" class="diagram sm" alt="Diagrama: reembolso con compensación en orden inverso" />
 
 <v-clicks>
 
-- Compensación en **orden inverso**: es un *undo de negocio*, no un rollback de bytes
-- Clave `run_id:step`: reintentar un paso **no duplica** el efecto
+- Si un paso falla, se deshace lo hecho en **orden inverso**: se anula el negocio, no se revierten bytes
+- Reintentar un paso **no repite el efecto**: el backend lo reconoce y devuelve el resultado anterior
 
 </v-clicks>
 
@@ -215,9 +255,9 @@ block: Pilar 1
 minute: 16–19
 ---
 
-# Checkpoint y reanudación
+# Guardar el avance y reanudar sin repetir
 
-<img src="./diagrams/checkpoint.svg" class="diagram" alt="Diagrama: checkpoint" />
+<img src="./diagrams/checkpoint.svg" class="diagram" alt="Diagrama: apertura de cuenta bancaria que se reanuda sin repetir pasos" />
 
 <!--
 Config: App(resumability_config=ResumabilityConfig(is_resumable=True)) + DatabaseSessionService("sqlite+aiosqlite:///sessions.db").
@@ -236,12 +276,13 @@ minute: 19–20
 
 # Quiz 1
 
-Dos agentes en un `ParallelAgent` escriben la **misma** `output_key`. ¿Qué pasa?
+Dos agentes trabajan en paralelo y guardan su resultado en el **mismo lugar** del estado compartido. ¿Qué pasa?
 
-<Quiz :options="['Se fusionan los dos resultados', 'Gana el último evento agregado', 'ADK lanza una excepción']" :answer="1" why="No hay read-modify-write atómico: last event appended wins." :reveal="$clicks > 0" />
+<Quiz :options="['Los resultados se combinan', 'Gana el último que escribe y el otro se pierde sin error', 'El sistema detecta el conflicto y avisa']" :answer="1" why="Sin dueño por clave ni escritura atómica, uno pisa al otro en silencio. Solución de diseño: una clave por agente + unión explícita." :reveal="$clicks > 0" />
 
 <!--
 Esperá 5–10 respuestas en el chat (A/B/C), después click para revelar.
+Para quien usa ADK: es el caso de dos agentes en un ParallelAgent con la misma output_key (last event appended wins).
 Puente: ahora el segundo pilar, el que más se siente en la factura.
 -->
 
@@ -260,14 +301,14 @@ minute: 20–23
 
 # El contexto es una vista compilada
 
-> *"Throwing more tokens at the problem buys time, but it doesn't change the shape of the curve."* (Google)
+> *"Agregar más tokens al problema compra tiempo, pero no cambia la forma de la curva."* (Google, traducido)
 
 <v-clicks>
 
-- **Separate storage from presentation**
-- **Explicit transformations**
-- **Scope by default:** cada llamada ve el mínimo contexto necesario
-- Archivos grandes como *handles* (`LoadArtifactsTool`), no en el prompt
+- **Separar lo que se guarda de lo que ve el modelo**
+- **Transformaciones explícitas** del historial al prompt
+- **Alcance mínimo por defecto:** cada llamada ve solo lo que necesita
+- Archivos grandes como **referencias**, no dentro del prompt
 
 </v-clicks>
 
@@ -278,18 +319,18 @@ Dato sobre costo cuadrático de un loop ingenuo: viene de blogs de proveedor; ve
 
 ---
 block: Pilar 2
-minute: 23–26
+minute: 23–25
 ---
 
 # Palancas concretas
 
-<img src="./diagrams/handoff.svg" class="diagram xs" alt="Diagrama: handoff" />
+<img src="./diagrams/handoff.svg" class="diagram xs" alt="Diagrama: traspaso tipado entre clasificador e investigadores" />
 
 <v-clicks>
 
-- Handoff estructurado + **modelo chico** para pasos rutinarios
-- `EventsCompactionConfig` y `ContextCacheConfig` (ojo: compactar rompe el caché)
-- **Presupuesto por agente y por run**, con corte
+- Traspaso estructurado + **modelo chico** para pasos rutinarios
+- Compactar el historial viejo y cachear el contexto estable (ojo: compactar invalida el caché)
+- **Presupuesto por agente y por ejecución**, con corte
 
 </v-clicks>
 
@@ -300,12 +341,12 @@ Presupuesto/corte: patrón común, no estándar.
 
 ---
 block: Pilar 2
-minute: 26–28
+minute: 25–27
 ---
 
 # Corte por presupuesto y contrapunto honesto
 
-<img src="./diagrams/budget.svg" class="diagram sm" alt="Diagrama: budget" />
+<img src="./diagrams/budget.svg" class="diagram sm" alt="Diagrama: corte por presupuesto de tokens en un agente de soporte" />
 
 > Comprimir de más pierde contexto y puede **subir las iteraciones totales**. El objetivo es costo **por tarea resuelta**, no por llamada.
 
@@ -314,6 +355,23 @@ CLIP 3 (≈3 min): tabla antes/después con tokens por agente y totales, costo e
 PAUSA en la tabla antes/después. No inventes el % de reducción: usá el que mida tu demo.
 Pendiente de validar al construir la demo: before_model_callback + LlmResponse para el corte.
 Fuente del contrapunto: The New Stack, Augment (blogs: verificar).
+-->
+
+---
+clicks: 1
+block: Pilar 2
+minute: 27–28
+---
+
+# Quiz 2
+
+Tu sistema multiagente cuesta mucho. ¿Qué métrica te dice si el **diseño** mejoró?
+
+<Quiz :options="['Costo por llamada al modelo', 'Tokens por agente', 'Costo por tarea resuelta']" :answer="2" why="Comprimir de más baja el costo por llamada pero sube las iteraciones. Lo que importa es cuánto cuesta resolver la tarea." :reveal="$clicks > 0" />
+
+<!--
+Esperá respuestas en el chat (A/B/C), después click para revelar.
+Puente: si no lo podés medir, no lo podés controlar. Tercer pilar.
 -->
 
 ---
@@ -326,19 +384,79 @@ minute: 28
 
 ---
 block: Pilar 3
-minute: 28–32
+minute: 28–29
 ---
 
-# OpenTelemetry GenAI semconv
+# Así se ve una traza bien hecha
 
-<img src="./diagrams/otel.svg" class="diagram" alt="Diagrama: otel" />
+<TraceWaterfall :step="$clicks" />
 
-Estado de la spec: **Development**
+<v-clicks>
+
+- Cada llamada al modelo lleva sus **tokens**: el costo se ve por agente, no solo en la factura
+- El efecto real (`emitir_reembolso`) lo **confirma el backend**: la traza es la evidencia
+
+</v-clicks>
+
+<p class="src">Basado en las convenciones de OpenTelemetry para IA generativa (todavía en desarrollo)</p>
+
+<style>
+.src { font-size: .75rem; opacity: .7; }
+</style>
 
 <!--
+Ilustrativo: el caso ideal. Después de esto mostrás el trace real en Phoenix.
+Click 1: aparecen los tokens por span. Click 2: se apagan los LLM spans y quedan las herramientas: la verdad está en lo que el backend confirmó.
 Fuente: repo open-telemetry/semantic-conventions-genai (las convenciones se mudaron ahí; la fecha exacta, 12 jun 2026, es de un blog: verificar).
 ADK emite invoke_agent, invoke_workflow, execute_tool y call_llm; exporta a Cloud Trace o cualquier OTLP.
-CLIP 4 (≈2–3 min): árbol en Jaeger con atributos gen_ai.usage.* y gen_ai.conversation.id.
+CLIP 4 (≈2–3 min): árbol en Phoenix con atributos gen_ai.usage.* y gen_ai.conversation.id.
+-->
+
+---
+block: Pilar 3
+minute: 29–31
+---
+
+# La traza real en Phoenix
+
+<video src="./images/phoenix-trazas.mp4" class="clip" controls muted playsinline></video>
+
+<!--
+CLIP 4 (41 s, real): demo/app.py con Ollama (qwen2.5:7b) y Phoenix local. Se ve el árbol de agentes, los tokens por llamada y la herramienta emitir_reembolso.
+Cómo reproducirlo: ver demo/README.md.
+-->
+
+<style>
+.clip { display: block; margin: .5rem auto 0; max-height: 360px; max-width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+</style>
+
+---
+clicks: 1
+block: Pilar 3
+minute: 31–32
+---
+
+# El agente dice una cosa, el backend otra
+
+<div class="grid grid-cols-2 gap-4 mt-4">
+  <div><p class="cap">1.er intento · el backend responde <b>confirmado</b></p><img src="./images/phoenix-confirmado.png" class="shot" alt="Traza en Phoenix: emitir_reembolso responde confirmado" /></div>
+  <div><p class="cap">Reintento · el backend responde <b>ya_procesado</b></p><img src="./images/phoenix-ya-procesado.png" class="shot" alt="Traza en Phoenix: emitir_reembolso responde ya_procesado" /></div>
+</div>
+
+<div v-click>
+
+> El agente le dijo al cliente *"Se ha emitido el reembolso"*. El backend no lo repitió: **la traza es la prueba**.
+
+</div>
+
+<style>
+.cap { font-size: .8rem; margin: 0 0 .3rem; }
+.shot { border-radius: 10px; border: 1px solid var(--line); width: 100%; height: 200px; object-fit: cover; object-position: 0 92%; }
+</style>
+
+<!--
+Esto pasó de verdad corriendo la demo: el modelo inventó también "5 a 7 días hábiles", que el backend nunca dijo.
+Mensaje: el LLM propone y redacta; la verdad está en lo que el backend confirmó. Sin la traza no lo sabrías.
 -->
 
 ---
@@ -346,37 +464,74 @@ block: Pilar 3
 minute: 32–34
 ---
 
-# Más allá de los traces
+# Más allá de las trazas
 
-<img src="./diagrams/run-id.svg" class="diagram xs" alt="Diagrama: run-id" />
+<img src="./diagrams/run-id.svg" class="diagram xs" alt="Diagrama: el ID de ejecución une estado, registro, trazas y ticket" />
 
 <v-clicks>
 
-- **Correlación:** un `run_id` en el estado, en los spans y en el log de eventos
-- **Replay:** con un log append-only reconstruís *por qué* decidió, no solo *qué* hizo
-- Sessions y Memory Bank no escriben logs de runtime en Cloud Logging: apoyate en traces y logs estructurados
+- **Correlación:** el mismo ID de ejecución en el estado, en las trazas y en el registro de eventos
+- **Reproducción:** con un registro que solo se agrega reconstruís *por qué* decidió, no solo *qué* hizo
+- **Evidencia:** el ticket del CRM y el reembolso llevan el mismo ID: auditar sin adivinar
 
 </v-clicks>
 
 <!--
 El último punto viene de un blog: verificar contra la documentación de Google Cloud.
-Demo: búsqueda por run_id en Jaeger y replay desde el event log.
+Demo: búsqueda por run_id en Phoenix y replay desde el event log.
+-->
+
+---
+block: Pilar 3
+minute: 34–35
+---
+
+# Soñar: el agente aprende de su propio registro
+
+<div class="grid grid-cols-3 gap-5 mt-6">
+  <div class="step"><div class="tag">1 · Registro</div><p>Sesiones y eventos guardados de forma durable</p></div>
+  <div v-click class="step"><div class="tag">2 · Reflexión offline</div><p>Cuando nadie lo usa, relee el registro y detecta errores</p></div>
+  <div v-click class="step"><div class="tag">3 · Memoria mejor</div><p>Corrige notas, crea nuevas y decide qué precargar</p></div>
+</div>
+
+<v-click>
+
+> **Sin registro durable no hay nada que soñar.** Y cuidado: cuesta cómputo, y una nota equivocada viaja a todas las sesiones futuras.
+
+</v-click>
+
+<p class="src">Conocimiento ≠ memoria: <i>Building Applications with AI Agents</i> (Albada, O'Reilly) · Dreaming: Anthropic, "The components of agent memory" (2026)</p>
+
+<style>
+.step { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 1rem 1.2rem; }
+.step .tag { font-weight: 800; color: var(--accent); }
+.step p { margin: .4rem 0 0; }
+.src { font-size: .75rem; opacity: .7; margin-top: 1.2rem; }
+</style>
+
+<!--
+Idea: el mismo log de eventos del Pilar 1 sirve para que el agente "duerma" y consolide memoria, como el cerebro durante el sueño.
+Cita: "reflecting on logs to fix mistakes or produce new notes and representations" (Anthropic, nov 2026).
+Riesgos del post: requiere cómputo; notas inyectadas gastan tokens y un error se arrastra a cada sesión; validar notas contra el transcript original.
+El libro de Albada separa conocimiento (RAG) de memoria (historia del agente); NO atribuir "dreaming" al libro.
+Puente: ¿y qué hay dentro de ese log y de esos spans?
 -->
 
 ---
 clicks: 1
 block: Pilar 3
-minute: 34–36
+minute: 35–36
 ---
 
-# Privacidad: ¿qué hay en tu span?
+# Privacidad: ¿qué hay en tus trazas?
 
-Sin configurar telemetría, ¿dónde aparece el mensaje completo del usuario?
+Activaste trazas en tu sistema de agentes con la configuración por defecto. ¿Qué viaja en tus trazas?
 
-<Quiz :options="['En ningún lado, ADK lo oculta', 'En el span call_llm (gcp.vertex.agent.llm_request)', 'Solo en el log de eventos']" :answer="1" why="Se controla con TelemetryConfig vía RunConfig.telemetry. Trazabilidad no es volcar PII." :reveal="$clicks > 0" />
+<Quiz :options="['Solo metadatos: tiempos y tokens', 'El prompt completo, incluido lo que escribió el usuario', 'Nada, hasta que lo configures']" :answer="1" why="Trazabilidad no es volcar PII. Qué se registra es una decisión de diseño, no un default." :reveal="$clicks > 0" />
 
 <!--
-PAUSA en el span call_llm de Jaeger con el mensaje visible.
+PAUSA en el span call_llm de Phoenix con el mensaje visible.
+En ADK aparece en gcp.vertex.agent.llm_request y se controla con TelemetryConfig vía RunConfig.telemetry.
 Fuente: código de google/adk-python. Verificá el nombre del atributo contra la versión que fijes en pyproject.toml.
 -->
 
@@ -387,7 +542,7 @@ minute: 36–38
 
 # Arquitectura de referencia
 
-<img src="./diagrams/architecture.svg" class="diagram" alt="Diagrama: architecture" />
+<img src="./diagrams/architecture.svg" class="diagram" alt="Diagrama: arquitectura de referencia" />
 
 <!--
 Resumí: estado en un log, contexto mínimo tipado, todo con run_id.
@@ -403,18 +558,48 @@ minute: 38–40
 <v-clicks>
 
 1. ¿Cada agente escribe en su propia clave?
-2. ¿El estado vive en un log durable?
+2. ¿El estado vive en un registro durable?
 3. ¿Efectos externos con idempotencia y compensación?
-4. ¿Handoff = contrato tipado, no historial?
+4. ¿El traspaso entre agentes es un contrato tipado, no el historial?
 5. ¿Presupuesto de tokens por agente y por run, con corte?
-6. ¿Pasos rutinarios en modelo chico?
-7. ¿Cada span lleva `run_id` y conteo de tokens?
-8. ¿Revisaste qué datos sensibles llegan a tus traces?
+6. ¿Los pasos rutinarios usan un modelo chico?
+7. ¿Cada traza lleva el ID de ejecución y el consumo de tokens?
+8. ¿Revisaste qué datos sensibles llegan a tus trazas?
 
 </v-clicks>
 
 <!--
 Sacá foto de esta slide. Puente: preguntas.
+-->
+
+---
+block: Cierre
+minute: 40
+---
+
+# Llevate el kit
+
+<div class="kit">
+  <div>
+    <ul>
+      <li><b>Árbol de decisión:</b> ¿necesitás un agente o alcanza un flujo fijo?</li>
+      <li><b>Cinco patrones</b> con un caso real de empresa, cuándo usarlos y cuándo no</li>
+      <li><b>Código y tests</b> que rompen el sistema a propósito y prueban que el patrón aguanta</li>
+      <li><b>Rúbrica de 0 a 16</b> para evaluar tu propio sistema hoy</li>
+    </ul>
+  </div>
+  <img src="./images/llevate-qr.svg" alt="QR a la página para llevar" class="qr" />
+</div>
+
+<style>
+.kit { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 1.5rem; }
+.kit li { margin: .6rem 0; }
+.kit .qr { width: 200px; height: 200px; background: #fff; padding: 10px; border-radius: 12px; flex-shrink: 0; }
+</style>
+
+<!--
+Dejá el QR 20 segundos. La página tiene la rúbrica: proponé que la llenen ahora con su sistema.
+Repo: github.com/kevinlupera/devfest-ecuador-2026-agentes (carpeta demo/).
 -->
 
 ---
