@@ -61,7 +61,7 @@ const RAIN = [6, 16, 26, 36, 46, 56]
           <div v-if="!finale" class="err">
             <span :key="err" class="pill" :style="{ '--c': ERRORS[err]!.color }">{{ ERRORS[err]!.text }}</span>
           </div>
-          <svg viewBox="0 0 150 70" width="112" height="52">
+          <svg viewBox="0 0 150 70" width="68" height="32">
             <g>
             <g v-for="(f, i) in FLAMES" :key="i" :transform="`translate(${f.x} ${f.y}) scale(${f.s})`">
               <g class="flame" :style="{ animationDelay: `${i * 0.15}s` }">
@@ -123,8 +123,8 @@ const RAIN = [6, 16, 26, 36, 46, 56]
 </template>
 
 <style scoped>
-.track { container-type: inline-size; height: 58px; pointer-events: none; }
-.walker { width: 112px; margin: 0 40px; animation: walk 48s linear infinite; }
+.track { container-type: inline-size; height: 38px; pointer-events: none; }
+.walker { width: 68px; margin: 0 40px; animation: walk 48s linear infinite; }
 .hop { position: relative; }
 .hop.on { animation: hop 0.5s ease-out; }
 .turn { position: relative; animation: turn 48s step-end infinite; }
@@ -152,23 +152,23 @@ const RAIN = [6, 16, 26, 36, 46, 56]
 .inner { fill: #fde047; }
 
 /* Floats above the chasing flames; width grows away from the dog. */
-.err { position: absolute; right: 45px; top: -16px; animation: turn 48s step-end infinite; }
+.err { position: absolute; right: 28px; top: -14px; animation: turn 48s step-end infinite; }
 .pill {
   display: inline-block;
-  padding: 0.2rem 0.7rem;
+  padding: 0.1rem 0.5rem;
   white-space: nowrap;
-  border: 2px solid var(--c);
+  border: 1.5px solid var(--c);
   border-radius: 999px;
   background: var(--panel);
   color: var(--c);
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: 0.6rem;
   animation: pop-in 0.35s ease-out;
 }
 
 /* Finale: centered scene, the "Diseño" cloud rains, flames die out, the dog sits and is fine. */
 .track.finale { height: 120px; }
-.finale .walker { margin: 0; animation: fade 0.6s ease-out; transform: translateX(calc(50cqw - 56px)); padding-top: 64px; }
+.finale .walker { margin: 0; animation: fade 0.6s ease-out; transform: translateX(calc(50cqw - 34px)); padding-top: 64px; }
 .finale .turn, .finale .dog, .finale .leg { animation: none; }
 .finale .flame { animation: flicker 0.5s ease-in-out infinite alternate, out 0.9s ease-in 1.6s forwards; }
 .cloudsvg { position: absolute; top: -50px; left: -8px; animation: drop 0.7s ease-out both; }
@@ -179,7 +179,7 @@ const RAIN = [6, 16, 26, 36, 46, 56]
 .fine {
   position: absolute;
   top: 6px;
-  left: 110px;
+  left: 70px;
   margin: 0;
   padding: 0.2rem 0.7rem;
   white-space: nowrap;
@@ -196,7 +196,7 @@ const RAIN = [6, 16, 26, 36, 46, 56]
 /* Walk the full width of the slide and back, turning around at each edge. */
 @keyframes walk {
   0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(calc(100cqw - 192px)); }
+  50% { transform: translateX(calc(100cqw - 148px)); }
 }
 @keyframes turn {
   0% { transform: scaleX(1); }
