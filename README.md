@@ -12,8 +12,10 @@ DevFest Ecuador 2026 · 45 min · estilo Clean · fuente: `../material-charla.md
 
 | Min | Bloque | Slides | Clip |
 |---|---|---|---|
-| 0–5 | Gancho | portada, yo, MAST, 15× tokens | — |
-| 5–10 | Problema | anti-patrón, tres pilares | Clip 1 |
+| 0–2 | Apertura | portada, yo | — |
+| 2–4 | Bases | qué es un agente, qué es multiagente | — |
+| 4–6 | Gancho | MAST, 15× tokens | — |
+| 6–10 | Problema | anti-patrón, tres pilares | Clip 1 |
 | 10–20 | Pilar 1: estado | modelo, patrones, checkpoint, quiz 1 | Clip 2 |
 | 20–28 | Pilar 2: tokens | vista compilada, palancas, presupuesto | Clip 3 |
 | 28–36 | Pilar 3: trazabilidad | OTel, run_id/replay, quiz 2 (privacidad) | Clip 4 |

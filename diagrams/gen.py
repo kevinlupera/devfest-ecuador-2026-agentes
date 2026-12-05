@@ -11,14 +11,32 @@ def box(i,x,y,w,h,t,c,shape='rectangle',fs=20):
 def zone(i,x,y,w,h,t,c='purple'):
     f,s=C[c]; return [{'type':'rectangle','id':i,'x':x,'y':y,'width':w,'height':h,'backgroundColor':'#f3f0ff','fillStyle':'solid','strokeColor':s,'strokeWidth':1,'strokeStyle':'dashed','roundness':{'type':3}},
       {'type':'text','id':i+'t','x':x+14,'y':y+8,'text':t,'fontSize':18,'strokeColor':'#6d28d9'}]
-def arr(i,x,y,pts,label=None,color='#1e1e1e',dash=False,head='arrow'):
+def arr(i,x,y,pts,label=None,color='#1e1e1e',dash=False,head='arrow',start=None):
     e={'type':'arrow','id':i,'x':x,'y':y,'width':abs(pts[-1][0]),'height':abs(pts[-1][1]),'points':pts,'strokeColor':color,'endArrowhead':head}
+    if start: e['startArrowhead']=start
     if dash: e['strokeStyle']='dashed'
     if label: e['label']={'text':label,'fontSize':16}
     return e
 def txt(i,x,y,t,fs=18,color='#1e1e1e'): return {'type':'text','id':i,'x':x,'y':y,'text':t,'fontSize':fs,'strokeColor':color}
 R='#ef4444'; G='#15803d'; O='#d97706'
 D={}
+D['agent-loop']=[txt('cap',20,0,'Caso: soporte de un e-commerce · el ciclo se repite hasta cumplir el objetivo',18,'#757575'),
+ box('u',20,165,200,110,'Cliente:\n"¿Dónde está\nmi pedido?"','blue',fs=18),
+ box('m',330,155,220,130,'Modelo\ndecide el\nsiguiente paso','purple'),arr('a0',220,220,[[0,0],[110,0]]),
+ box('t',760,45,260,110,'Herramientas\nconsultar_pedido()\nver_politicas()','orange',fs=18),
+ arr('a1',500,155,[[0,0],[0,-55],[260,-55]],'acción: consultar_pedido(4512)'),
+ arr('a2',890,155,[[0,0],[0,95],[-340,95]],'observación: "en camino"',color='#0e7490',dash=True),
+ box('s',330,390,220,80,'Estado\nlo que ya sabe','teal',fs=18),arr('a3',440,285,[[0,0],[0,105]],'recuerda',color='#0e7490',dash=True),
+ box('r',780,350,240,110,'Respuesta:\n"Llega el viernes"','green',fs=18),arr('a4',550,275,[[0,0],[230,130]],color=G),txt('a4L',600,405,'objetivo cumplido',16,G)]
+D['multi-agent']=[txt('cap',10,0,'Caso: mesa de ayuda de un e-commerce',18,'#757575'),
+ box('u',10,200,150,80,'Reclamo','blue'),box('o',220,180,200,120,'Orquestador\nreparte y une','blue'),arr('a0',160,240,[[0,0],[60,0]]),
+ *zone('z',500,20,330,500,'Especialistas'),
+ box('p',530,60,270,100,'Agente de pedidos\nAPI de pedidos','purple',fs=18),
+ box('q',530,190,270,100,'Agente de políticas\nbase de políticas','purple',fs=18),
+ box('w',530,320,270,100,'Redactor\ntono de la marca','purple',fs=18),
+ arr('a1',420,205,[[0,0],[110,-95]],start='arrow'),arr('a2',420,240,[[0,0],[110,0]],'traspaso',start='arrow'),arr('a3',420,275,[[0,0],[110,95]],start='arrow'),
+ box('r',220,400,200,80,'Respuesta\nal cliente','green'),arr('a4',320,300,[[0,0],[0,100]],'une resultados',color=G),
+ txt('n',530,435,'Cada uno: su rol,\nsus herramientas, su contexto',18,'#757575')]
 D['antipattern']=[txt('cap',20,0,'Caso: mesa de ayuda de un e-commerce',18,'#757575'),
  box('h',20,130,220,90,'Todo el historial\nva a cada agente','red'),*zone('p',300,40,240,340,'Agentes en paralelo'),
  box('o',330,90,180,80,'Agente de\npedidos','purple'),box('r',330,260,180,80,'Agente de\npolíticas','purple'),

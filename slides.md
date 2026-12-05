@@ -38,12 +38,74 @@ minute: 1–2
 
 <!--
 Una frase de por qué te importa este tema.
-Puente: arrancamos con un dato incómodo.
+Puente: antes del dato incómodo, pongámonos de acuerdo en qué es un agente.
+-->
+
+---
+block: Bases
+minute: 2–3
+---
+
+# ¿Qué es un agente?
+
+<img src="./diagrams/agent-loop.svg" class="diagram sm" alt="Diagrama: el modelo decide una acción, llama una herramienta, recibe la observación y repite hasta responder" />
+
+<div v-click class="grid grid-cols-3 gap-4 mt-4 text-center">
+  <div class="kind"><b>Chat</b><br>responde una vez</div>
+  <div class="kind"><b>Workflow</b><br>el código decide los pasos</div>
+  <div class="kind hot"><b>Agente</b><br>el modelo elige el paso</div>
+</div>
+
+<style>
+.kind { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: .45rem .6rem; font-size: .9em; line-height: 1.35; }
+.kind.hot { border-color: var(--accent); }
+.kind.hot b { color: var(--accent); }
+</style>
+
+<!--
+Definición en una frase: un modelo que, en un ciclo, elige qué herramienta usar hasta cumplir un objetivo.
+Recorrer el diagrama: el cliente pregunta, el modelo decide llamar consultar_pedido, lee la observación y recién ahí responde.
+El estado es lo que ya sabe entre vuelta y vuelta: ahí empieza el Pilar 1.
+En ADK esto es un LlmAgent con tools; en LangGraph, un nodo con tool calling. El ciclo es el mismo.
+Puente: ¿y si un solo agente no alcanza?
+-->
+
+---
+block: Bases
+minute: 3–4
+---
+
+# ¿Y multiagente?
+
+<img src="./diagrams/multi-agent.svg" class="diagram xs" alt="Diagrama: un orquestador reparte el reclamo entre agentes especialistas y une sus resultados en la respuesta" />
+
+<div v-click class="grid grid-cols-3 gap-4 mt-4 text-center">
+  <div class="kind"><b>Secuencial</b><br>A → B → C</div>
+  <div class="kind"><b>Paralelo</b><br>A ∥ B, luego se unen</div>
+  <div class="kind"><b>Orquestador</b><br>uno reparte y une</div>
+</div>
+
+<v-click>
+
+> Sumar agentes compra **especialización y paralelismo**. Se paga en **coordinación**.
+
+</v-click>
+
+<style>
+.kind { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: .45rem .6rem; font-size: .9em; line-height: 1.35; }
+</style>
+
+<!--
+Por qué partir: cada agente tiene un rol acotado, sus herramientas y su propio contexto, más corto que uno que lo hace todo.
+Los tres patrones de abajo existen en ADK como agentes de flujo: SequentialAgent, ParallelAgent y LoopAgent; el orquestador es un LlmAgent con sub_agents. La demo combina los tres.
+Contrapunto honesto: si un agente con buenas herramientas alcanza, no lo partas.
+La coordinación es justo donde aparecen los tres pilares: quién escribe el estado, cuánto contexto viaja, cómo seguimos el rastro.
+Puente: y esa coordinación falla más de lo que creemos.
 -->
 
 ---
 block: Gancho
-minute: 2–4
+minute: 4–5
 ---
 
 # ¿Por qué fallan los sistemas multiagente?
@@ -92,7 +154,7 @@ Puente: y además, cada agente extra cuesta.
 
 ---
 block: Gancho
-minute: 4–5
+minute: 5–6
 ---
 
 # Cada agente que sumás multiplica algo
@@ -132,7 +194,7 @@ Puente: veamos el anti-patrón.
 
 ---
 block: Problema
-minute: 5–8
+minute: 6–8
 ---
 
 # Anti-patrón: todo compartido, nada con dueño
